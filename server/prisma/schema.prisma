@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("EMPLOYEE") // ADMIN | HR | MANAGER | EMPLOYEE
+  createdAt    DateTime @default(now())
+}
+
+model Employee {
+  id         Int      @id @default(autoincrement())
+  empCode    String   @unique
+  name       String
+  email      String   @unique
+  department String
+  designation String
+  branch     String
+  status     String   @default("ACTIVE")
+  joinDate   DateTime @default(now())
+  leaves     LeaveRequest[]
+  assets     Asset[]
+}
+
+model LeaveRequest {
+  id         Int      @id @default(autoincrement())
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  employeeId Int
+  type       String   // CASUAL | SICK | EARNED
+  fromDate   DateTime
+  toDate     DateTime
+  reason     String
+  status     String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt  DateTime @default(now())
+}
+
+model InventoryItem {
+  id        Int    @id @default(autoincrement())
+  sku       String @unique
+  name      String
+  category  String
+  warehouse String
+  quantity  Int    @default(0)
+  unitPrice Float  @default(0)
+}
+
+model PurchaseOrder {
+  id        Int      @id @default(autoincrement())
+  poNumber  String   @unique
+  vendor    String
+  item      String
+  quantity  Int
+  amount    Float
+  status    String   @default("PENDING") // PENDING | APPROVED | RECEIVED | REJECTED
+  createdAt DateTime @default(now())
+}
+
+model Asset {
+  id          Int       @id @default(autoincrement())
+  assetTag    String    @unique
+  name        String
+  category    String
+  status      String    @default("AVAILABLE") // AVAILABLE | ALLOCATED | MAINTENANCE | RETIRED
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+  employeeId  Int?
+  purchaseDate DateTime @default(now())
+  value       Float     @default(0)
+}
+
+model Visitor {
+  id          Int       @id @default(autoincrement())
+  name        String
+  company     String
+  host        String
+  purpose     String
+  passNumber  String    @unique
+  checkInAt   DateTime?
+  checkOutAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
